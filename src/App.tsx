@@ -83,11 +83,11 @@ export default function App() {
   
   return (
     <>
-      <section>
-        <input type="text" placeholder='Поиск по номеру или имени'
+      <section className='clients'>
+        <input className='clients__search' type="text" placeholder='Поиск по номеру или имени'
         value={search} onChange={(e) => setSearch(e.target.value)}/>
 
-        <table>
+        <table className='clients__table table'>
           <thead>
             <tr>
               <th>Номер:</th>
@@ -95,7 +95,12 @@ export default function App() {
             </tr>
           </thead>
           <tbody>
-            {filteredClients.map((c) => (
+            {filteredClients.length === 0 && 
+              (<tr>
+                <td colSpan={2}>Ничего не найдено</td>
+              </tr>)
+            }
+            {filteredClients.length > 0 && filteredClients.map((c) => (
               <tr key={c.id} onClick={() => setSelectedId(c.id)}>
                 <td>{c.phone}</td>
                 <td>{c.name}</td>
@@ -103,84 +108,92 @@ export default function App() {
             ))}
           </tbody>
         </table>
-
-        {selectedClient && 
-          (<div className='card'>
-              <table>
-                <tbody>
-                  <tr>
-                    <th>Номер:</th>
-                    <td>{selectedClient.phone}</td>
-                  </tr>
-                  <tr>
-                    <th>Имя:</th>
-                    <td>{selectedClient.name}</td>
-                  </tr>
-                  <tr>
-                    <th>План:</th>
-                    <td>{plan?.title}</td>
-                  </tr>
-                  <tr>
-                    <th>Дата окончания:</th>
-                    <td>{selectedClient?.membership?.endDate}</td>
-                  </tr>
-                  <tr>
-                    <th>Осталось занятий:</th>
-                    <td>{selectedClient?.membership?.visitsLeft === null 
-                      ? 
-                      ('Безлимит')
-                      : 
-                      selectedClient?.membership?.visitsLeft}
-                    </td>
-                  </tr>
-                  <tr>
-                    <th>Статус:</th>
-                    <td>{getStatus()}</td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <div>
-                        <button disabled={!isPlanActive} onClick={markVisit}>
-                          Отметить посещение
-                        </button>
-                        {!isPlanActive && <span>Нет активного абонимента</span>}
-                      </div>
-
-                      {!isPlanActive &&
-                        (<>
-                          <ul>
-                            {plans.map((p) => (
-                              <li key={p.id}>
-                                <label htmlFor="">
-                                  <input type="radio" checked={selectedPlanId === p.id} 
-                                  onChange={() => setSelectedPlanId(p.id)}/>
-                                  {p.title}
-                                </label>
-                              </li>
-                            ))}
-                          </ul>
-                          <button disabled={selectedPlanId === null} onClick={sellMembership}>
-                            Продать абонемент
-                          </button>
-                        </>)
-                      }
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-              
-              <h3>История посещений:</h3>
-              <ul>
-                {[...selectedClient.visits].reverse().map((d) => (
-                  <li key={d}>
-                    {d}
-                  </li>
-                ))}
-              </ul>
-          </div>)
-        }
-          
       </section>
+
+      {selectedClient && 
+        (<div className='card'>
+          <button onClick={() => setSelectedId(null)}>Закрыть</button>
+
+            <table className='table'>
+              <tbody>
+                <tr>
+                  <th>Номер:</th>
+                  <td>{selectedClient.phone}</td>
+                </tr>
+                <tr>
+                  <th>Имя:</th>
+                  <td>{selectedClient.name}</td>
+                </tr>
+                <tr>
+                  <th>План:</th>
+                  <td>{plan?.title}</td>
+                </tr>
+                <tr>
+                  <th>Дата окончания:</th>
+                  <td>{selectedClient?.membership?.endDate}</td>
+                </tr>
+                <tr>
+                  <th>Осталось занятий:</th>
+                  <td>{selectedClient?.membership?.visitsLeft === null 
+                    ? 
+                    ('Безлимит')
+                    : 
+                    selectedClient?.membership?.visitsLeft}
+                  </td>
+                </tr>
+                <tr>
+                  <th>Статус:</th>
+                  <td>{getStatus()}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div className='card__mark-btn'>
+              <button disabled={!isPlanActive} onClick={markVisit}>
+                Отметить посещение
+              </button>
+              {!isPlanActive && <span>Нет активного абонимента</span>}
+            </div>
+
+            {!isPlanActive &&
+              (<>
+                <ul className='card__plans'>
+                  {plans.map((p) => (
+                    <li className='card__plan' key={p.id}>
+                      <label htmlFor="">
+                        <input type="radio" checked={selectedPlanId === p.id} 
+                        onChange={() => setSelectedPlanId(p.id)}/>
+                        {p.title}
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+                <button disabled={selectedPlanId === null} onClick={sellMembership}>
+                  Продать абонемент
+                </button>
+              </>)
+            }
+            
+            <div className='card__history'>
+              <h3>История посещений:</h3>
+              {[...selectedClient.visits].length === 0 
+              ? 
+              (
+                <div>Не было посещений</div>
+              )
+              : 
+              (
+                <ul>
+                  {[...selectedClient.visits].reverse().map((d) => (
+                    <li key={d}>
+                      {d}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+        </div>)
+      }
     </>
   )
 }
