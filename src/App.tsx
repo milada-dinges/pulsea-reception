@@ -132,7 +132,7 @@ export default function App() {
                 </tr>
                 <tr>
                   <th>Дата окончания:</th>
-                  <td>{formatDate(selectedClient?.membership?.endDate)}</td>
+                  <td>{selectedClient.membership && formatDate(selectedClient?.membership?.endDate)}</td>
                 </tr>
                 <tr>
                   <th>Осталось занятий:</th>
