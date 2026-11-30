@@ -37,8 +37,8 @@ export default function App() {
   const getStatus = () => {
     const m = selectedClient?.membership;
     if(!m) return 'Нет абонемента';
-    if(m.visitsLeft === 0) return 'Закончились занятия';
-    if(m.endDate < today) return 'Истек срок абонемента';
+    if(m.visitsLeft === 0) return 'Занятия закончились';
+    if(m.endDate < today) return 'Истёк';
     return 'Активен';
   }
   const isPlanActive = getStatus() === 'Активен';
@@ -139,12 +139,14 @@ export default function App() {
                   </tr>
                   <tr>
                     <td>
-                        {getStatus() === 'Активен' 
-                        ? 
-                        (<button onClick={markVisit}>
+                      <div>
+                        <button disabled={!isPlanActive} onClick={markVisit}>
                           Отметить посещение
-                        </button>) 
-                        : 
+                        </button>
+                        {!isPlanActive && <span>Нет активного абонимента</span>}
+                      </div>
+
+                      {!isPlanActive &&
                         (<>
                           <ul>
                             {plans.map((p) => (
@@ -160,7 +162,8 @@ export default function App() {
                           <button disabled={selectedPlanId === null} onClick={sellMembership}>
                             Продать абонемент
                           </button>
-                        </>)}
+                        </>)
+                      }
                     </td>
                   </tr>
                 </tbody>
