@@ -1,11 +1,18 @@
-
+button {
+  padding: 8px;
+  width: 100%;
+  border-radius: 999px;
+  border: 1px solid #f5ede7;
+  color: #880000;
+}
 .clients {
   padding: 24px;
   background: #0351C1;
   display: flex;
   flex-direction: column;
   gap: 24px;
-  width: 375px;
+  width: 100%;
+  max-width: 375px;
   align-items: center;
   border-radius: 40px;
 }
@@ -33,7 +40,8 @@
 .card {
   background: #0351C1;
   position: absolute;
-  width: 375px;
+  width: 100%;
+  max-width: 375px;
   left: 50%;
   transform: translate(-50%, 0);
   padding: 24px;
@@ -41,13 +49,6 @@
   flex-direction: column;
   gap: 24px;
   border-radius: 40px;
-}
-button {
-  padding: 8px;
-  width: 100%;
-  border-radius: 999px;
-  border: 1px solid #f5ede7;
-  color: #880000;
 }
 .card__plans {
   display: flex;
