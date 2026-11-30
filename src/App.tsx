@@ -20,9 +20,17 @@ export default function App() {
   const [ clients, setClients ] = useState<Client[]>(initialClients);
   const [ selectedId, setSelectedId ] = useState<number | null>(null);
   const selectedClient = clients.find((c) => c.id === selectedId);
+
   const planId = selectedClient?.membership?.planId;
   const plan = plans.find((p) => p.id === planId);
   const [ selectedPlanId, setSelectedPlanId ] = useState<number | null>(null);
+
+  const [ search, setSearch ] = useState('');
+  const onlyDigits = (s: string) => s.replace(/\D/g, '')
+  const filteredClients = clients.filter((c) => 
+    c.name.toLocaleLowerCase().includes(search.toLocaleLowerCase()) ||
+    onlyDigits(c.phone).includes(onlyDigits(search))
+  );
 
   const today = new Date().toLocaleDateString('en-CA');
 
@@ -33,6 +41,7 @@ export default function App() {
     if(m.endDate < today) return 'Истек срок абонемента';
     return 'Активен';
   }
+  const isPlanActive = getStatus() === 'Активен';
 
   const markVisit = () => {
     setClients(clients.map((c) => {
@@ -75,6 +84,9 @@ export default function App() {
   return (
     <>
       <section>
+        <input type="text" placeholder='Поиск по номеру или имени'
+        value={search} onChange={(e) => setSearch(e.target.value)}/>
+
         <table>
           <thead>
             <tr>
@@ -83,7 +95,7 @@ export default function App() {
             </tr>
           </thead>
           <tbody>
-            {clients.map((c) => (
+            {filteredClients.map((c) => (
               <tr key={c.id} onClick={() => setSelectedId(c.id)}>
                 <td>{c.phone}</td>
                 <td>{c.name}</td>
