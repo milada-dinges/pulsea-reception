@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { clients as initialClients, plans } from './data'
 import './App.css'
 
@@ -17,7 +17,10 @@ interface Client{
 
 }
 export default function App() {
-  const [ clients, setClients ] = useState<Client[]>(initialClients);
+  const [ clients, setClients ] = useState<Client[]>(() => {
+    const saved = localStorage.getItem('clients');
+    return saved ? JSON.parse(saved) : initialClients;
+  });
   const [ selectedId, setSelectedId ] = useState<number | null>(null);
   const selectedClient = clients.find((c) => c.id === selectedId);
 
@@ -35,6 +38,10 @@ export default function App() {
   const formatDate = (iso: string) => iso.split('-').reverse().join('.');
 
   const today = new Date().toLocaleDateString('en-CA');
+
+  useEffect(() => {
+    localStorage.setItem('clients', JSON.stringify(clients));
+  }, [clients])
 
   const getStatus = () => {
     const m = selectedClient?.membership;
@@ -154,7 +161,7 @@ export default function App() {
               <button disabled={!isPlanActive} onClick={markVisit}>
                 Отметить посещение
               </button>
-              {!isPlanActive && <span>Нет активного абонимента</span>}
+              {!isPlanActive && <span>Нет активного абонемента</span>}
             </div>
 
             {!isPlanActive &&
@@ -162,8 +169,8 @@ export default function App() {
                 <ul className='card__plans'>
                   {plans.map((p) => (
                     <li className='card__plan' key={p.id}>
-                      <label htmlFor="">
-                        <input type="radio" checked={selectedPlanId === p.id} 
+                      <label>
+                        <input type="radio" name='plan' checked={selectedPlanId === p.id} 
                         onChange={() => setSelectedPlanId(p.id)}/>
                         {p.title}
                       </label>
