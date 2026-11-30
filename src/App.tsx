@@ -43,7 +43,8 @@ export default function App() {
         membership: {
           ...c.membership, 
           visitsLeft: left === null ? null : left - 1,
-        }
+        },
+        visits: [...c.visits, today]
       }
     }))
   }
@@ -92,62 +93,78 @@ export default function App() {
         </table>
 
         {selectedClient && 
-        (<div className='card'>
-            <table>
-              <tbody>
-                <tr>
-                  <th>Номер:</th>
-                  <td>{selectedClient.phone}</td>
-                </tr>
-                <tr>
-                  <th>Имя:</th>
-                  <td>{selectedClient.name}</td>
-                </tr>
-                <tr>
-                  <th>План:</th>
-                  <td>{plan?.title}</td>
-                </tr>
-                <tr>
-                  <th>Дата окончания:</th>
-                  <td>{selectedClient?.membership?.endDate}</td>
-                </tr>
-                <tr>
-                  <th>Осталось занятий:</th>
-                  <td>{selectedClient?.membership?.visitsLeft}</td>
-                </tr>
-                <tr>
-                  <th>Статус:</th>
-                  <td>{getStatus()}</td>
-                </tr>
-                <tr>
-                  <td>
-                      {getStatus() === 'Активен' 
+          (<div className='card'>
+              <table>
+                <tbody>
+                  <tr>
+                    <th>Номер:</th>
+                    <td>{selectedClient.phone}</td>
+                  </tr>
+                  <tr>
+                    <th>Имя:</th>
+                    <td>{selectedClient.name}</td>
+                  </tr>
+                  <tr>
+                    <th>План:</th>
+                    <td>{plan?.title}</td>
+                  </tr>
+                  <tr>
+                    <th>Дата окончания:</th>
+                    <td>{selectedClient?.membership?.endDate}</td>
+                  </tr>
+                  <tr>
+                    <th>Осталось занятий:</th>
+                    <td>{selectedClient?.membership?.visitsLeft === null 
                       ? 
-                      (<button onClick={markVisit}>
-                        Отметить занятие
-                      </button>) 
+                      ('Безлимит')
                       : 
-                      (<>
-                        <ul>
-                          {plans.map((p) => (
-                            <li key={p.id}>
-                              <label htmlFor="">
-                                <input type="radio" checked={selectedPlanId === p.id} 
-                                onChange={() => setSelectedPlanId(p.id)}/>
-                                {p.title}
-                              </label>
-                            </li>
-                          ))}
-                        </ul>
-                        <button disabled={selectedPlanId === null} onClick={sellMembership}>
-                          Продать абонемент
-                        </button>
-                      </>)}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-        </div>)}
+                      selectedClient?.membership?.visitsLeft}
+                    </td>
+                  </tr>
+                  <tr>
+                    <th>Статус:</th>
+                    <td>{getStatus()}</td>
+                  </tr>
+                  <tr>
+                    <td>
+                        {getStatus() === 'Активен' 
+                        ? 
+                        (<button onClick={markVisit}>
+                          Отметить посещение
+                        </button>) 
+                        : 
+                        (<>
+                          <ul>
+                            {plans.map((p) => (
+                              <li key={p.id}>
+                                <label htmlFor="">
+                                  <input type="radio" checked={selectedPlanId === p.id} 
+                                  onChange={() => setSelectedPlanId(p.id)}/>
+                                  {p.title}
+                                </label>
+                              </li>
+                            ))}
+                          </ul>
+                          <button disabled={selectedPlanId === null} onClick={sellMembership}>
+                            Продать абонемент
+                          </button>
+                        </>)}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+              
+              <h3>История посещений:</h3>
+              <ul>
+                {[...selectedClient.visits].reverse().map((d) => (
+                  <li key={d}>
+                    {d}
+                  </li>
+                ))}
+              </ul>
+          </div>)
+        }
+          
       </section>
     </>
   )
