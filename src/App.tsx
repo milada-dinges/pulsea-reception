@@ -32,6 +32,8 @@ export default function App() {
     onlyDigits(c.phone).includes(onlyDigits(search))
   );
 
+  const formatDate = (iso: string) => iso.split('-').reverse().join('.');
+
   const today = new Date().toLocaleDateString('en-CA');
 
   const getStatus = () => {
@@ -130,7 +132,7 @@ export default function App() {
                 </tr>
                 <tr>
                   <th>Дата окончания:</th>
-                  <td>{selectedClient?.membership?.endDate}</td>
+                  <td>{formatDate(selectedClient?.membership?.endDate)}</td>
                 </tr>
                 <tr>
                   <th>Осталось занятий:</th>
@@ -186,7 +188,7 @@ export default function App() {
                 <ul>
                   {[...selectedClient.visits].reverse().map((d) => (
                     <li key={d}>
-                      {d}
+                      {formatDate(d)}
                     </li>
                   ))}
                 </ul>
