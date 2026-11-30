@@ -22,6 +22,8 @@ export default function App() {
   const selectedClient = clients.find((c) => c.id === selectedId);
   const planId = selectedClient?.membership?.planId;
   const plan = plans.find((p) => p.id === planId);
+  const [ selectedPlanId, setSelectedPlanId ] = useState<number | null>(null);
+
   const today = new Date().toLocaleDateString('en-CA');
 
   const getStatus = () => {
@@ -46,6 +48,29 @@ export default function App() {
     }))
   }
 
+  const sellMembership = () => {
+    const plan = plans.find((p) => p.id === selectedPlanId);
+    if(!plan) return;
+    
+    const end = new Date();
+    end.setDate(end.getDate() + plan.days);
+    const endDate = end.toLocaleDateString('en-CA');
+
+    setClients(clients.map((c) => {
+      if(c.id !== selectedId) return c;
+      return {
+        ...c,
+        membership: {
+          planId: plan.id,
+          endDate: endDate,
+          visitsLeft: plan.visits,
+        }
+      }
+    }))
+
+    setSelectedPlanId(null);
+  }
+  
   return (
     <>
       <section>
@@ -102,9 +127,22 @@ export default function App() {
                         Отметить занятие
                       </button>) 
                       : 
-                      (<button onClick={}>
-                        Продать абонемент
-                      </button>)}
+                      (<>
+                        <ul>
+                          {plans.map((p) => (
+                            <li key={p.id}>
+                              <label htmlFor="">
+                                <input type="radio" checked={selectedPlanId === p.id} 
+                                onChange={() => setSelectedPlanId(p.id)}/>
+                                {p.title}
+                              </label>
+                            </li>
+                          ))}
+                        </ul>
+                        <button disabled={selectedPlanId === null} onClick={sellMembership}>
+                          Продать абонемент
+                        </button>
+                      </>)}
                   </td>
                 </tr>
               </tbody>
