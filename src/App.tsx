@@ -5,7 +5,18 @@ import './App.css'
 export default function App() {
   const [ clients, setClients ] = useState(initialClients);
   const [ selectedId, setSelectedId ] = useState<number | null>(null);
-  const selectedClient = clients.find((c) => c.id === selectedId)
+  const selectedClient = clients.find((c) => c.id === selectedId);
+  const planId = selectedClient?.membership?.planId;
+  const plan = plans.find((p) => p.id === planId);
+  const today = new Date().toLocaleDateString('en-CA');
+
+  const getStatus = () => {
+    const m = selectedClient?.membership;
+    if(!m) return 'Нет абонемента';
+    if(m.visitsLeft === 0) return 'Закончились занятия';
+    if(m.endDate < today) return 'Истек срок абонемента';
+    return 'Активен';
+  }
 
   return (
     <>
@@ -29,7 +40,34 @@ export default function App() {
 
         {selectedClient && 
         (<div className='card'>
-            
+            <table>
+              <tbody>
+                <tr>
+                  <th>Номер:</th>
+                  <td>{selectedClient.phone}</td>
+                </tr>
+                <tr>
+                  <th>Имя:</th>
+                  <td>{selectedClient.name}</td>
+                </tr>
+                <tr>
+                  <th>План:</th>
+                  <td>{plan?.title}</td>
+                </tr>
+                <tr>
+                  <th>Дата окончания:</th>
+                  <td>{selectedClient?.membership?.endDate}</td>
+                </tr>
+                <tr>
+                  <th>Осталось занятий:</th>
+                  <td>{selectedClient?.membership?.visitsLeft}</td>
+                </tr>
+                <tr>
+                  <th>Статус:</th>
+                  {getStatus()}
+                </tr>
+              </tbody>
+            </table>
         </div>)}
       </section>
     </>
