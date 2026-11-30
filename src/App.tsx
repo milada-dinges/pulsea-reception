@@ -2,8 +2,22 @@ import { useState } from 'react'
 import { clients as initialClients, plans } from './data'
 import './App.css'
 
+interface Membership {
+  planId: number;
+  endDate: string;
+  visitsLeft: number | null;
+}
+
+interface Client{
+  id: number;
+  name: string;
+  phone: string;
+  membership: Membership | null;
+  visits: string[];
+
+}
 export default function App() {
-  const [ clients, setClients ] = useState(initialClients);
+  const [ clients, setClients ] = useState<Client[]>(initialClients);
   const [ selectedId, setSelectedId ] = useState<number | null>(null);
   const selectedClient = clients.find((c) => c.id === selectedId);
   const planId = selectedClient?.membership?.planId;
@@ -16,6 +30,20 @@ export default function App() {
     if(m.visitsLeft === 0) return 'Закончились занятия';
     if(m.endDate < today) return 'Истек срок абонемента';
     return 'Активен';
+  }
+
+  const markVisit = () => {
+    setClients(clients.map((c) => {
+      if(c.id !== selectedId || !c.membership) return c;
+      const left = c.membership.visitsLeft;
+      return {
+        ...c,
+        membership: {
+          ...c.membership, 
+          visitsLeft: left === null ? null : left - 1,
+        }
+      }
+    }))
   }
 
   return (
@@ -64,7 +92,20 @@ export default function App() {
                 </tr>
                 <tr>
                   <th>Статус:</th>
-                  {getStatus()}
+                  <td>{getStatus()}</td>
+                </tr>
+                <tr>
+                  <td>
+                      {getStatus() === 'Активен' 
+                      ? 
+                      (<button onClick={markVisit}>
+                        Отметить занятие
+                      </button>) 
+                      : 
+                      (<button onClick={}>
+                        Продать абонемент
+                      </button>)}
+                  </td>
                 </tr>
               </tbody>
             </table>
